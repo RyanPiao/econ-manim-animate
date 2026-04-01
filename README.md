@@ -8,36 +8,51 @@ A Claude Code skill + template library for creating professional animated econom
 
 ## Quick Start
 
-### 1. Install Dependencies (macOS)
+### 1. Clone the Repo & Install
 
 ```bash
-# System dependencies
+# Clone
+git clone https://github.com/RyanPiao/econ-manim-animate.git
+cd econ-manim-animate
+
+# System dependencies (macOS)
 brew install py3cairo ffmpeg pango pkg-config
 
-# LaTeX (for math equations)
-brew install --cask basictex
-eval "$(/usr/libexec/path_helper)"
-sudo tlmgr update --self
-sudo tlmgr install standalone preview doublestroke relsize fundus-calligra \
-  wasysym physics dvisvgm rsfs wasy jknapltx cm-super babel-english gnu-freefont
+# Create a Python virtual environment (required on modern macOS)
+python3 -m venv .venv
+source .venv/bin/activate
 
-# Manim
+# Install Manim
 pip install manim
 ```
 
 ### 2. Run Your First Animation
 
+No LaTeX needed for this step — the `quickstart_nolatex.py` example uses plain text:
+
 ```bash
-cd examples/
-manim render -ql quickstart.py SupplyDemandQuickstart
+cd examples
+manim render -ql -p quickstart_nolatex.py SupplyDemandQuickstart
 ```
 
-This renders a supply-and-demand animation at 480p preview quality. The output MP4 lands in `media/videos/`.
+The `-p` flag auto-opens the video when done. Output lands in `examples/media/videos/`.
 
-### 3. Open the Video
+### 3. (Optional) Install LaTeX for Math Typesetting
+
+The full templates use `MathTex` for proper equations like $Q_d = 10 - P$. To enable this:
 
 ```bash
-open media/videos/quickstart/480p15/SupplyDemandQuickstart.mp4
+brew install --cask basictex
+eval "$(/usr/libexec/path_helper)"
+sudo tlmgr update --self
+sudo tlmgr install standalone preview doublestroke relsize fundus-calligra \
+  wasysym physics dvisvgm rsfs wasy jknapltx cm-super babel-english gnu-freefont
+```
+
+Then run the full LaTeX version:
+
+```bash
+manim render -ql -p quickstart.py SupplyDemandQuickstart
 ```
 
 ---
@@ -49,7 +64,8 @@ econ-manim-animate/
 ├── README.md                    # You are here
 ├── SKILL.md                     # Claude Code skill definition
 ├── examples/
-│   └── quickstart.py            # ⭐ Start here — simple S/D example
+│   ├── quickstart_nolatex.py    # ⭐ Start here — no LaTeX needed
+│   └── quickstart.py            # Full version with LaTeX math equations
 ├── templates/                   # 14 ready-to-use economics scenes
 │   ├── base_econ_scene.py       # Base class with shared colors & helpers
 │   ├── supply_demand.py         # Basic supply and demand
@@ -82,6 +98,7 @@ econ-manim-animate/
 ### Step 1: Copy a template to your project
 
 ```bash
+# From the repo root (econ-manim-animate/)
 mkdir -p my_animations/scenes
 cp templates/base_econ_scene.py my_animations/scenes/
 cp templates/supply_demand.py my_animations/scenes/
@@ -230,10 +247,12 @@ manim render -qm --format gif file.py SceneName
 
 | Issue | Fix |
 |-------|-----|
+| `pip install manim` fails with PEP 668 | Use a virtual environment: `python3 -m venv .venv && source .venv/bin/activate && pip install manim` |
+| `latex` not found / `FileNotFoundError: 'latex'` | Install LaTeX: `brew install --cask basictex` then run the `tlmgr install` commands from Step 3. Or use `quickstart_nolatex.py` which skips LaTeX. |
 | `cairo` not found | `brew reinstall py3cairo` then `pip install --force-reinstall manim` |
-| LaTeX errors | `sudo tlmgr install <missing-package>` |
+| LaTeX package errors | `sudo tlmgr install <missing-package>` from the error message |
 | ffmpeg codec error | `brew upgrade ffmpeg` |
-| `dvisvgm` not found | `sudo tlmgr install dvisvgm` |
+| `dvisvgm` not found | `sudo tlmgr install dvisvgm` and ensure `/Library/TeX/texbin` is in your PATH |
 | White background not working | Add `config.background_color = WHITE` at top of file |
 
 ---
